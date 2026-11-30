@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Linq;
+using System.Security.Cryptography.X509Certificates;
+using Microsoft.Extensions.DependencyInjection;
 using trabalho_PI.Database;
+
 
 Conexao conexao = new Conexao();
 conexao.TestarConexao();
@@ -650,23 +653,13 @@ while (!encerrarPrograma)
             case 9:
             {
                 Console.Clear();
-                Console.WriteLine("======= CONCLUIR TAREFA =======");
+                Console.WriteLine("====== CONCLUIR TAREFA ======");
                 Console.WriteLine("Digite 0 em qualquer campo para cancelar.");
 
-                Console.Write("\nDigite o ID da tarefa: ");
-                string entradaTarefa = Console.ReadLine() ?? "";
+                // Mostrar as disciplinas do aluno
+                disciplinaService.ListarDisciplinas(idAlunoLogado);
 
-                if (entradaTarefa == "0")
-                    break;
-
-                if (!int.TryParse(entradaTarefa, out int idTarefa))
-                {
-                    Console.WriteLine("ID da tarefa inválido!");
-                    Console.ReadKey();
-                    break;
-                }
-
-                Console.Write("Digite o ID da disciplina: ");
+                Console.Write("\nDigite o ID da disciplina: ");
                 string entradaDisciplina = Console.ReadLine() ?? "";
 
                 if (entradaDisciplina == "0")
@@ -679,11 +672,25 @@ while (!encerrarPrograma)
                     break;
                 }
 
-                tarefaService.ConcluirTarefa(
-                    idTarefa,
-                    idDisciplina,
-                    idAlunoLogado
-                );
+                // Mostrar as tarefas da disciplina escolhida
+                Console.WriteLine("\n====== MINHAS TAREFAS ======");
+                tarefaService.ListarTarefas(idDisciplina, idAlunoLogado);
+
+                Console.Write("\nDigite o ID da tarefa que deseja concluir: ");
+                string entradaTarefa = Console.ReadLine() ?? "";
+
+                if (entradaTarefa == "0")
+                    break;
+
+                if (!int.TryParse(entradaTarefa, out int idTarefa))
+                {
+                    Console.WriteLine("ID da tarefa inválido!");
+                    Console.ReadKey();
+                    break;
+                }
+
+                // Concluir a tarefa
+                tarefaService.ConcluirTarefa(idTarefa, idDisciplina, idAlunoLogado);
 
                 Console.ReadKey();
                 break;
